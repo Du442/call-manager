@@ -6,7 +6,7 @@ class RequestCreate(SQLModel):
     photo: str | None = Field(default=None, max_length=500)
     client_id: int | None = None
 
-class ResponseBase(SQLModel)
+class ResponseBase(SQLModel):
     message: str
     author_name: str | None = Field(default=None, max_length=120)
     photo_url: str | None = Field(default=None, max_length=500)
