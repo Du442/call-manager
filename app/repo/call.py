@@ -1,5 +1,5 @@
 from sqlmodel.ext.asyncio.session import AsyncSession
-from sqlmodel import select
+from sqlmodel import select, SQLModel
 from app.schema.call import RequestCreate, ResponseCreate, ResponseUpdate
 from app.model.call import Request, Response
 
@@ -7,7 +7,7 @@ class CallRepo:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def open_call(self, call: RequestCreate) -> Request:
+    async def create_call(self, call: RequestCreate) -> Request:
         call = Request.model_validate(call)
 
         self.session.add(call)
@@ -17,9 +17,9 @@ class CallRepo:
         return call
         
     async def list_calls(self):
-        list_call = self.sesison.exec(select(Request)).all()
+        list_call = await self.sesison.exec(select(Request)).all()
 
-        return await list_call
+        return list_call
 
     async def list_call(self, call_id: int) -> Request | None:
         call = await self.session.get(Request, call_id)
@@ -29,3 +29,16 @@ class CallRepo:
 
         return call
 
+    async def update_call(self, call_id: int, call: ResponseUpdate) -> Response | None:
+        get_call = await self.session.get(Response, call_id)
+
+        if not call:
+            return None
+
+        call_model = await call.model_dump()
+        get_call.sqlmodel_update(call_model)
+
+        self.session.add(get_call)
+        await self.session.commit()
+        await self.session.refresh(get_call)
+        return await get_call
