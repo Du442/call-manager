@@ -3,18 +3,18 @@ from sqlmodel import select, SQLModel
 from app.schema.call import RequestCreate, ResponseCreate, ResponseUpdate
 from app.model.call import Request, Response
 
-class CallRepo:
+class RequestRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def create_call(self, call: RequestCreate) -> Request:
-        call = Request.model_validate(call)
+    async def create(self, client_id: int, call: RequestCreate) -> Request:
+        new_request = Request(client_id=client_id, **call.model_dump())
 
-        self.session.add(call)
+        self.session.add(new_request)
         await self.session.commit()
-        await self.session.refresh(call)
+        await self.session.refresh(new_request)
 
-        return call
+        return new_request
         
     async def list_calls(self):
         list_call = await self.sesison.exec(select(Request)).all()
@@ -42,3 +42,11 @@ class CallRepo:
         await self.session.commit()
         await self.session.refresh(get_call)
         return await get_call
+
+    async def get_history_by_id(self, client_id: int) -> list[Request]:
+        state = (
+            select(Request)
+            .where(Request.client_id == client_id)
+            .order_by(Request.created_at.desc())
+        )
+        return await list(self.session.exec(state).all())
