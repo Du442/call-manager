@@ -9,8 +9,7 @@ class RequestResponseStatus(str, Enum):
     CLOSED = "closed"
 
 class UserRoles(str, Enum):
-    CLIENT = "client"
-    SUPPORT = "support"
+    USER = "USER"
     ADMIN = "admin"
 
 class Request(SQLModel, table=True):
@@ -27,7 +26,7 @@ class Request(SQLModel, table=True):
     client_id: int = Field(foreign_key="user.id", index=True)
 
     # Relationship with User table
-    client: "User" | None = Relationship(back_populates="requests")
+    client: "User" = Relationship(back_populates="requests")
 
     # Relationship with response table
     responses: list["Response"] = Relationship(back_populates="request")
@@ -43,10 +42,10 @@ class Response(SQLModel, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Relationship with Request table
-    request: "Request" | None = Relationship(back_populates="responses")
+    request: "Request" = Relationship(back_populates="responses")
 
     # Relationship with user table
-    author: "User" | None = Relationship(back_populates="responses")
+    author: "User" = Relationship(back_populates="responses")
 
 class UserSession(SQLModel, table=True):
     __tablename__="user_session"
@@ -57,7 +56,7 @@ class UserSession(SQLModel, table=True):
     expires_at: int
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    user: "User" | None = Relationship(back_populates="sessions")
+    user: "User" = Relationship(back_populates="sessions")
     
 
 class User(SQLModel, table=True):
@@ -67,7 +66,7 @@ class User(SQLModel, table=True):
     name: str = Field(max_length=90)
     email: str = Field(max_length=150, index=True, unique=True)
     hashed_password: str = Field(max_length=255)
-    role: UserRoles = Field(default=UserRoles.CLIENT)
+    role: UserRoles = Field(default=UserRoles.USER)
     is_active: bool = Field(default=True)
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -77,5 +76,5 @@ class User(SQLModel, table=True):
     # Relationship with response table
     responses: list["Response"] = Relationship(back_populates="author")
 
-    # Relationship with user session table
+    # Relationship with UserSession table
     sessions: list["UserSession"] = Relationship(back_populates="user")

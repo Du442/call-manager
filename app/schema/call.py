@@ -1,6 +1,5 @@
 from sqlmodel import SQLModel, Field
 
-
 class RequestCreate(SQLModel):
     title: str = Field(max_length=150)
     desc: str

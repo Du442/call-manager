@@ -5,8 +5,9 @@ from sqlmodel import SQLModel
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from sqlalchemy import URL
 from typing import AsyncGenerator
+from app.model import call
 
-load_dotenv(override=True)
+load_dotenv()
 
 path = URL.create(
     drivername=os.getenv("DB_DRIVERNAME"),
