@@ -1,5 +1,5 @@
 from app.db.db_conn import get_session
-from fastapi import Depends
+from fastapi import Depends, Request
 from typing import Annotated
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.repo.call import RequestRepository
@@ -32,6 +32,9 @@ async def get_user_service(repository: UserRepoDep) -> UserService:
 
 UserServDep = Annotated[UserService, Depends(get_user_service)]
 
+# Get session token
 
+async def get_session_token(request: Request) -> str | None:
+    token = request.cookies.get()
 
 
