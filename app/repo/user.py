@@ -11,6 +11,9 @@ class UserRepository:
     async def get_by_email(self, email: str) -> User | None:
         statement = select(User).where(User.email == email)
 
+        if not statement:
+            return None
+
         result = await self.session.exec(statement)
 
         return result.first()
