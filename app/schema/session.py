@@ -1,5 +1,5 @@
 from sqlmodel import SQLModel
 
-class UserAuth:
+class UserAuth(SQLModel):
     email: str
     password: str

@@ -7,6 +7,7 @@ from app.repo.user import UserRepository
 from app.repo.session import SessionRepository
 from app.service.user import UserService
 from app.service.auth import AuthService
+from app.model.call import User
 
 SessionDep = Annotated[
     AsyncSession,
@@ -55,3 +56,11 @@ async def get_auth_service(session_repository: SessionRepoDep, user_repository: 
     )
 
 SessionServDep = Annotated[AuthService, Depends(get_auth_service)]
+
+# Current User Dep
+
+async def get_current_user(request: Request) -> str | None:
+    pass
+    # Stopped here
+
+# CurrentUserDep = Annotated[User]

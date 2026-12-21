@@ -1,14 +1,27 @@
 from fastapi import APIRouter, Response, Request
 from app.dependencies import SessionRepoDep, SessionServDep, UserRepoDep
-from app.schema.session import UserAuto
+from app.schema.session import UserAuth
+from app.core.security import verify_password, verify_token, hash_session_token
+from app.service.auth import SESSION_DURATION
+from app.model.call import UserSession
 
 router = APIRouter()
 
 @router.post("/login")
-async def login(data: UserAuth, service: SessionServDep) -> str:
-    login = await service.login(data)
+async def login(data: UserAuth, service: SessionServDep, response: Response) -> dict:
+    session_token = await service.login(data)
 
-    return login
+    response.set_cookie(
+        key="session_id",
+        value=session_token,
+        secure=False,
+        httponly=False,
+        max_age=SESSION_DURATION,
+        samesite="lax",
+        path="/",
+    )
+
+    return {"message": "Login successful"}
 
 @router.get("/me")
 async def me(token: str, service: SessionRepoDep):
@@ -16,8 +29,13 @@ async def me(token: str, service: SessionRepoDep):
 
     return user
 @router.post("/logout")
-async def logout(response: Response):
-    cookie = response.set_cookie()
+async def logout(service: SessionRepoDep, request: Request, user_session: UserSession):
+    token = request.cookies.get()
+
+    token_hashed = hash_session_token(token)
+    
+    user = service.get_by_token_hash(token_hashed)
+
 
 @router.post("/logout-all")
 async def logout_all(request: Request, response: Response):

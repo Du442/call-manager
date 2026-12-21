@@ -1,6 +1,6 @@
 from app.repo.session import SessionRepository
 from app.schema.session import UserAuth
-from app.model.call import UserSession
+from app.model.call import UserSession, User
 from app.repo.user import UserRepository
 from fastapi import HTTPException
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -28,7 +28,7 @@ class AuthService:
             selected_user.hashed_password,
         )
 
-        if not valid_password or selected_user.is_active:
+        if not valid_password or not selected_user.is_active:
             raise HTTPException(
                 status_code=401,
                 detail="Invalid credentials"
@@ -49,3 +49,26 @@ class AuthService:
         await self.session_repository.create(user_session)
 
         return session_token
+
+    async def get_current_user(self, token: str) -> User:
+        hashed_token = hash_session_token(token)
+
+        selected_session = await self.session_repository.get_by_token_hash(token=hashed_token)
+
+        if not selected_session:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+
+        if selected_session.expires_at <= int(time.time()):
+            raise HTTPException(
+            status_code=401,
+            detail="Session expired"
+        )
+
+        user = await self.user_repository.get_by_id(selected_session.user_id)
+
+        if not user or not user.is_active:
+            raise HTTPException(status_code=401, detail="Invalid account")
+            
+        return user
+    
+        
