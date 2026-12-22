@@ -1,5 +1,5 @@
 from app.db.db_conn import get_session
-from fastapi import Depends, Request
+from fastapi import Depends, Request, HTTPException
 from typing import Annotated
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.repo.call import RequestRepository
@@ -59,8 +59,17 @@ SessionServDep = Annotated[AuthService, Depends(get_auth_service)]
 
 # Current User Dep
 
-async def get_current_user(request: Request) -> str | None:
-    pass
-    # Stopped here
+async def get_current_user(request: Request, service: SessionServDep) -> User:
+    cookie = request.cookies.get("session_id")
 
-# CurrentUserDep = Annotated[User]
+    if not cookie:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    current_user = await service.get_current_user(cookie)
+
+    return current_user
+
+CurrentUserDep = Annotated[User, Depends(get_current_user)]

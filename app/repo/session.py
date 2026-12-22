@@ -18,9 +18,6 @@ class SessionRepository:
     async def get_by_token_hash(self, token:str) -> UserSession | None:
         statement = select(UserSession).where(UserSession.token_hash == token)
 
-        if not statement:
-            return None
-
         result = await self.session.exec(statement)
 
         return result.first()

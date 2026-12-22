@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Response, Request
-from app.dependencies import SessionRepoDep, SessionServDep, UserRepoDep
+from app.dependencies import SessionRepoDep, SessionServDep, UserRepoDep, CurrentUserDep
 from app.schema.session import UserAuth
+from app.schema.user import UserRead
 from app.core.security import verify_password, verify_token, hash_session_token
 from app.service.auth import SESSION_DURATION
 from app.model.call import UserSession
@@ -23,11 +24,13 @@ async def login(data: UserAuth, service: SessionServDep, response: Response) -> 
 
     return {"message": "Login successful"}
 
-@router.get("/me")
-async def me(token: str, service: SessionRepoDep):
-    user = await service.get_by_token_hash(token)
+@router.get("/me", response_model=UserRead)
+async def me(current_user: CurrentUserDep):
+    user = UserRead.model_validate(current_user)
 
     return user
+    
+
 @router.post("/logout")
 async def logout(service: SessionRepoDep, request: Request, user_session: UserSession):
     token = request.cookies.get()
