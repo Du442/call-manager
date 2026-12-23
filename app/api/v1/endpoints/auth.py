@@ -31,15 +31,18 @@ async def me(current_user: CurrentUserDep):
     return user
     
 
-@router.post("/logout")
-async def logout(service: SessionRepoDep, request: Request, user_session: UserSession):
-    token = request.cookies.get()
+@router.post("/logout", status_code=204)
+async def logout(response: Response, request: Request, service: SessionServDep):
+    token = request.cookies.get("session_id")
 
-    token_hashed = hash_session_token(token)
-    
-    user = service.get_by_token_hash(token_hashed)
+    if token:
+        await service.logout(token)
+
+    response.delete_cookie("session_id")
+
+    return None
 
 
 @router.post("/logout-all")
-async def logout_all(request: Request, response: Response):
+async def logout_all(response: Response):
     pass

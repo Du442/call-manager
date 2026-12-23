@@ -22,10 +22,8 @@ class SessionRepository:
 
         return result.first()
 
-    async def delete(self, user_session: UserSession, user_id: int) -> None:
-        user = await self.session.get(user_session, user_id)
-
-        await self.session.delete(user)
+    async def delete(self, user_session: UserSession) -> None:
+        await self.session.delete(user_session)
         await self.session.commit()
 
         return None

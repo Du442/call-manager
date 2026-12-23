@@ -70,5 +70,12 @@ class AuthService:
             raise HTTPException(status_code=401, detail="Invalid account")
             
         return user
-    
-        
+
+    async def logout(self, token: str) -> None:
+        hashed_token = hash_session_token(token)
+
+        selected_session = await self.session_repository.get_by_token_hash(token=hashed_token)
+
+        await self.session_repository.delete(selected_session)
+
+        return None
