@@ -43,6 +43,11 @@ async def logout(response: Response, request: Request, service: SessionServDep):
     return None
 
 
-@router.post("/logout-all")
-async def logout_all(response: Response):
-    pass
+@router.post("/logout-all", status_code=204)
+async def logout_all(response: Response, service: SessionServDep, current_user: CurrentUserDep) -> None:
+    
+    await service.logout_all(current_user.id)
+
+    response.delete_cookie("session_id")
+
+    return None

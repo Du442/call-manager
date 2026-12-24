@@ -79,3 +79,9 @@ class AuthService:
         await self.session_repository.delete(selected_session)
 
         return None
+
+    async def logout_all(self, user_id: int) -> None:
+        await self.session_repository.delete_by_user_id(user_id)
+
+        return None 
+        
