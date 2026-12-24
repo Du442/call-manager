@@ -1,10 +1,13 @@
 from app.db.db_conn import get_session
-from fastapi import Depends
+from fastapi import Depends, Request, HTTPException
 from typing import Annotated
 from sqlmodel.ext.asyncio.session import AsyncSession
 from app.repo.call import RequestRepository
 from app.repo.user import UserRepository
+from app.repo.session import SessionRepository
 from app.service.user import UserService
+from app.service.auth import AuthService
+from app.model.call import User
 
 SessionDep = Annotated[
     AsyncSession,
@@ -32,6 +35,41 @@ async def get_user_service(repository: UserRepoDep) -> UserService:
 
 UserServDep = Annotated[UserService, Depends(get_user_service)]
 
+# Get session token
 
+async def get_session_token(request: Request) -> str | None:
+    token = request.cookies.get()
 
+# Session Repository
 
+async def get_session_repo(session: AsyncSession = Depends(get_session)) -> SessionRepository:
+    return SessionRepository(session)
+
+SessionRepoDep = Annotated[SessionRepository, Depends(get_session_repo)]
+
+# Session Service
+
+async def get_auth_service(session_repository: SessionRepoDep, user_repository: UserRepoDep) -> AuthService:
+    return AuthService(
+        session_repository=session_repository,
+        user_repository=user_repository
+    )
+
+SessionServDep = Annotated[AuthService, Depends(get_auth_service)]
+
+# Current User Dep
+
+async def get_current_user(request: Request, service: SessionServDep) -> User:
+    cookie = request.cookies.get("session_id")
+
+    if not cookie:
+        raise HTTPException(
+            status_code=401,
+            detail="Not authenticated"
+        )
+
+    current_user = await service.get_current_user(cookie)
+
+    return current_user
+
+CurrentUserDep = Annotated[User, Depends(get_current_user)]
