@@ -29,3 +29,16 @@ class UserRepository:
         await self.session.refresh(data)
 
         return data
+
+    async def get_user_admin(self, name: str) -> User | None:
+        statement = select(User).where(User.name == name)
+
+        user = self.session.exec(statement)
+
+        if not user:
+            return None
+
+        if user.role != "admin":
+            return None
+
+        return user

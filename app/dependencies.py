@@ -73,3 +73,17 @@ async def get_current_user(request: Request, service: SessionServDep) -> User:
     return current_user
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+async def require_admin(current_user: CurrentUserDep) -> User:
+    
+    if current_user.role == "USER":
+        raise HTTPException(
+            status_code=403,
+            detail="Admin access required"
+        )
+
+    return current_user
+
+AdminDep = Annotated[User, Depends(require_admin)]
+
+async def require_standard_user(current_user: CurrentUserDep) -> User
