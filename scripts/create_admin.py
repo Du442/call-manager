@@ -16,8 +16,8 @@ async def create_admin():
 
         repo = UserRepository(session)
 
-        existing_adm = await repo.get_user_admin(name)
-
+        existing_adm = await repo.get_user_admin()
+        
         if existing_adm:
             print("An administrator already exists.")
             return
@@ -36,6 +36,8 @@ async def create_admin():
             hashed_password=hashed_password,
             role=UserRoles.ADMIN
         )
+
+        await repo.create_user(admin)
 
         print("Administrator created with success")
 

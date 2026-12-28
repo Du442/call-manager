@@ -1,6 +1,6 @@
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
-from app.model.call import User
+from app.model.call import User, UserRoles
 from app.schema.user import UserCreate
 
 class UserRepository:
@@ -30,15 +30,9 @@ class UserRepository:
 
         return data
 
-    async def get_user_admin(self, name: str) -> User | None:
-        statement = select(User).where(User.name == name)
+    async def get_user_admin(self) -> User | None:
+        statement = select(User).where(User.role == UserRoles.ADMIN)
 
-        user = self.session.exec(statement)
+        user = await self.session.exec(statement)
 
-        if not user:
-            return None
-
-        if user.role != "admin":
-            return None
-
-        return user
+        return user.first()
