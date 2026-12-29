@@ -1,3 +1,4 @@
+from app.schema.user import UserRoles
 from app.db.db_conn import get_session
 from fastapi import Depends, Request, HTTPException
 from typing import Annotated
@@ -76,7 +77,7 @@ CurrentUserDep = Annotated[User, Depends(get_current_user)]
 
 async def require_admin(current_user: CurrentUserDep) -> User:
     
-    if current_user.role == "USER":
+    if current_user.role == UserRoles.USER:
         raise HTTPException(
             status_code=403,
             detail="Admin access required"
@@ -86,4 +87,14 @@ async def require_admin(current_user: CurrentUserDep) -> User:
 
 AdminDep = Annotated[User, Depends(require_admin)]
 
-async def require_standard_user(current_user: CurrentUserDep) -> User
+async def require_standard_user(current_user: CurrentUserDep) -> User:
+
+    if not current_user:
+        raise HTTPException(
+            status_code=403,
+            detail="Standard user access requred"
+        )
+    
+    return current_user
+
+StandardUserDep = Annotated[User, Depends(require_standard_user)]
