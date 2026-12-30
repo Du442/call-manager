@@ -24,12 +24,12 @@ class CallService:
 
     async def list_requests(self, current_user: User) -> list[Request]:
 
-        requests_by_id = await self.repo.list_calls_by_id(current_user)
+        requests_by_id = await self.repo.list_calls_by_role(current_user)
 
         return requests_by_id
 
     async def get_request(self, current_user: User, call_id: int) -> Request | None:
 
-        request_by_call_id = await self.repo.list_call(call_id, current_user)
+        request_by_call_id = await self.repo.list_call_by_role(call_id, current_user)
 
         return request_by_call_id
