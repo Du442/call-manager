@@ -1,7 +1,7 @@
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlmodel import select, SQLModel
 from app.schema.call import RequestCreate, ResponseCreate, ResponseUpdate
-from app.model.call import Request, Response
+from app.model.call import Request, Response, User
 
 class RequestRepository:
     def __init__(self, session: AsyncSession):
@@ -16,18 +16,21 @@ class RequestRepository:
 
         return new_request
         
-    async def list_calls(self):
-        list_call = await self.sesison.exec(select(Request)).all()
+    async def list_calls_by_id(self, user: User) -> list[Request]:
 
-        return list_call
+        list_call = await self.session.exec(select(Request).where(Request.client_id == user.id))
 
-    async def list_call(self, call_id: int) -> Request | None:
-        call = await self.session.get(Request, call_id)
+        return list_call.all()
 
-        if not call:
-            return None
+    async def list_call(self, 
+                        call_id: int,
+                        user: User) -> Request | None:
+        statement = select(Request).where(Request.id == call_id,
+                                          Request.client_id == user.id)
 
-        return call
+        result = await self.session.exec(statement)
+
+        return result
 
     async def update_call(self, call_id: int, call: ResponseUpdate) -> Response | None:
         get_call = await self.session.get(Response, call_id)

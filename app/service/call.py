@@ -2,6 +2,8 @@ from app.repo.call import RequestRepository
 from app.schema.call import RequestCreate
 from app.model.call import Request, User, UserRoles
 from fastapi import HTTPException
+from sqlmodel import select
+
 class CallService:
 
     def __init__(self, repo: RequestRepository):
@@ -19,3 +21,15 @@ class CallService:
         request = await self.repo.create(owner_id, request)
 
         return request
+
+    async def list_requests(self, current_user: User) -> list[Request]:
+
+        requests_by_id = await self.repo.list_calls_by_id(current_user)
+
+        return requests_by_id
+
+    async def get_request(self, current_user: User, call_id: int) -> Request | None:
+
+        request_by_call_id = await self.repo.list_call(call_id, current_user)
+
+        return request_by_call_id
