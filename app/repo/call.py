@@ -16,43 +16,51 @@ class RequestRepository:
 
         return new_request
         
-    async def list_calls_by_role(self, user: User) -> list[Request]:
+    async def list_calls_by_role(self, 
+                                 owner_id: int | None,
+                                 ) -> list[Request]:
 
-        if user.role == UserRoles.USER:
+        statement = select(Request)
 
-            list_call = await self.session.exec(select(Request).where(Request.client_id == user.id))
+        if owner_id is not None:
+            statement = statement.where(Request.client_id == owner_id)
 
-            return list_call.all()
+        result = await self.session.exec(statement)
 
-        else:
-
-            list_calls = await self.session.exec(select(Request))
-
-            return list_calls.all()
+        return result.all()
+        
 
     async def list_call_by_role(self, 
                         call_id: int,
-                        user: User) -> Request | None:
+                        owner_id: int | None) -> Request | None:
         
-        if user.role == UserRoles.USER:
+        statement = select(Request).where(Request.id == call_id)
 
-            statement = select(Request).where(Request.id == call_id, Request.client_id == user.id)
+        if owner_id is not None:
+            statement = statement.where(Request.client_id == owner_id)
 
-            result = await self.session.exec(statement)
+        result = await self.session.exec(statement)
 
-            return result.first()
+        return result.first()
 
-        elif user.role == UserRoles.ADMIN:
+    async def get_responses(self, request_id: int) -> list[Response]:
 
-            statement = select(Request).where(Request.id == call_id)
+        statement = select(Response).where(
+            Response.request_id == request_id
+            ).order_by(
+                Response.created_at,
+                Response.id
+            )
 
-            result = await self.session.exec(statement)
+        result = await self.session.exec(statement)
 
-            return result.first()
+        return result.all()
 
-        else:
+    async def create_response(self, request_id: int, data: ResponseCreate) -> Response:
 
-            return None
+        pass
+        # stopped here
+
 
     async def update_call(self, call_id: int, call: ResponseUpdate) -> Response | None:
         get_call = await self.session.get(Response, call_id)
